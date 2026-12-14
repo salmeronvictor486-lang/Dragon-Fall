@@ -48,6 +48,8 @@ const FACES = {
   ],
 };
 const HAIR = {
+  // gorro de Papá Noel sobre el pelo de Goku (R rojo, X ribete blanco)
+  santa: ['..........XX....', '........RRXX....', '......RRRRR.....', '....RRRRRRRR....', '...RRRRRRRRRR...', '..XXXXXXXXXXXX..', '.HXXXXXXXXXXXXH.', 'HHhHHHHhHHHHhHH.', '..HHHSHHSSHSHH..', '..HH.........HH.', '..H...........H.'],
   goku: ['', '...H.....H......', '..HH..H.HH...H..', '.HHH.HHHHHH.HH..', '.HHHHHHHHHHHHHH.', 'HHHHHHHHHHHHHHHH', '.HHHHLHHHHLHHHHH', 'HHhHHHHhHHHHhHH.', '..HHHSHHSSHSHH..', '..HH.........HH.', '..H...........H.'],
   ssj: ['...H...H...H....', '...HH..HH..HH...', '..HHH.HHHH.HHH..', '..HHHHHHHHHHHH..', '.HHHHHHHHHHHHHH.', '.HHLHHHHLHHHHHH.', 'HHHHHHHHHHHHHHHH', '.HHhHHHhHHHHhHH.', '..HHHSSHSSHSHH..', '..H..........H..'],
   ssj3: ['...H...H...H....', '...HH..HH..HH...', '..HHH.HHHH.HHH..', '..HHHHHHHHHHHH..', '.HHHHHHHHHHHHHH.', '.HHLHHHHLHHHHHH.', 'HHHHHHHHHHHHHHHH', '.HHhHHHhHHHHhHH.', '..HHSSSSSSSSHH..', '.HH..........HH.', '.HH..........HH.', 'HHH..........HHH', 'HHH..........HHH', 'HHh..........hHH', 'HH............HH', 'HH............HH', 'Hh............hH', 'HH............HH', 'H..............H'],
@@ -115,6 +117,7 @@ const PRIDE = { G: '#c4292d', X: '#1c1c2a', O: '#1c1c2a' };
 const SPR = {
   // ---- Guerreros
   goku: { hair: 'goku', body: 'gi', pal: { H: '#1d1b2e', ...TURTLE } },
+  goku_xmas: { hair: 'santa', body: 'gi', pal: { H: '#1d1b2e', R: '#d8262e', X: '#f6f6fa', G: '#d8262e', U: '#f6f6fa', B: '#2a8a3a', P: '#d8262e', O: '#1d1b2e' }, aura: '#ff6a6a' },
   goku_ssj: { hair: 'ssj', body: 'gi', eyes: 'angry', pal: { H: '#ffd43a', E: '#1d8a6a', ...TURTLE }, aura: '#ffd43a' },
   goku_ssj3: { hair: 'ssj3', body: 'gi', eyes: 'angry', pal: { H: '#ffcf2e', E: '#1d8a6a', ...TURTLE }, aura: '#ffcf2e' },
   goku_blue: { hair: 'ssj', body: 'gi', pal: { H: '#37c8ff', E: '#1e64c8', ...TURTLE }, aura: '#37c8ff' },
@@ -494,6 +497,10 @@ CHARS.forEach(c => { if (c.unlock && !c.unlock.cost) c.unlock.txt += ' o consíg
   ['gomah', 'Gomah', 'Dragon Ball Daima', 'L', 'bigbang', 'El nuevo Rey Demonio Supremo del Reino Demoníaco.', { might: .1 }, [], 'gomah_b', 'Derrota a Gomah en Dragon Ball Daima o consíguelo en la Tienda'],
   ['omega', 'Omega Shenron', 'Dragones Oscuros', 'L', 'genkidama', 'El dragón oscuro más poderoso: absorbió las siete Bolas de Dragón.', { might: .12, maxHp: 30 }, [], 'omega_b', 'Derrota a Omega Shenron en Dragon Ball GT o consíguelo en la Tienda'],
 ].forEach(([id, name, saga, rar, weapon, desc, mods, forms, boss, txt]) => CHARS.push({ id, name, saga, rar, weapon, desc, hp: RAR[rar].hp, mods, forms, unlock: { boss, txt } }));
+// Exclusivo de la Temporada Navideña (no sale en cajas)
+CHARS.push({ id: 'goku_xmas', name: 'Goku Navideño', saga: 'Temporada Navideña', rar: 'L', weapon: 'kamehameha', hp: 130, desc: 'Reparte Kamehamehas en vez de regalos. Solo se consigue en la Temporada Navideña.',
+  mods: { might: .1, luck: .2, greed: .2 }, forms: [{ lv: 10, name: 'Goku SSJ', spr: 'goku_ssj', bonus: { might: .2, spd: .05 } }, { lv: 25, name: 'Goku SSJ Blue', spr: 'goku_blue', bonus: { might: .25, cd: .1 } }],
+  unlock: { season: 'xmas', txt: 'Premio del pase de la Temporada Navideña' } });
 const CHAR = Object.fromEntries(CHARS.map(c => [c.id, c]));
 /* ---------------- TÉCNICAS ESPECIALES (una por guerrero, Espacio/Q o botón) ---------------- */
 // fx: lista de efectos [tipo, parámetros] que se encadenan. dmg escala con nivel y poder.
@@ -554,6 +561,7 @@ const SPECIALS = {
   jiren: { name: 'Poder absoluto', cd: 26, col: '#ff5a3a', desc: 'Onda de poder gigantesca y escudo de 3 s.', fx: [['nova', { R: 240, dmg: 150 }], ['shield', { t: 3 }]] },
 };
 // Técnicas especiales de los guerreros nuevos
+SPECIALS.goku_xmas = { ...SPECIALS.goku, name: 'Kamehameha navideño', col: '#ff6a6a' };
 Object.assign(SPECIALS, {
   goku_nino: { name: 'Nube Kinton + Kamehameha', cd: 16, col: '#5fd0ff', desc: 'Se lanza en su Nube Kinton contra el enemigo y suelta un Kamehameha.', fx: [['dash', { dist: 100, dmg: 30 }], ['beam', { len: 240, wd: 20, dmg: 24, life: .7 }]] },
   roshi: { name: 'Kamehameha a máxima potencia', cd: 20, col: '#5fd0ff', desc: 'Hincha sus músculos y suelta un Kamehameha enorme.', fx: [['rage', { t: 6, might: .3 }], ['beam', { len: 300, wd: 30, dmg: 34, life: .9 }]] },
