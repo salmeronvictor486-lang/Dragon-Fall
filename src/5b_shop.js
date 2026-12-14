@@ -103,6 +103,12 @@ function giftLabel(rw) { return [rw.z ? `${fmtNum(rw.z)} zenis` : '', rw.t ? BOX
 let shopTab = 'today', shopTimer = null;
 function toastShop(t) { const el = $('#shopToast'); if (!el) return; el.textContent = t; el.classList.remove('on'); void el.offsetWidth; el.classList.add('on'); }
 function portraitCanvas(id, cls = '') { const c = document.createElement('canvas'); c.width = 18; c.height = 19; c.className = cls; c.getContext('2d').drawImage(getPortrait(id), 0, 0); return c; }
+/* 25 de diciembre: la tienda es gratis. Las ofertas no cuestan nada (con su límite de siempre)
+   y hay 25 aperturas de caja gratis ese día (sin tope se podría completar todo el álbum en un día) */
+const FREE_BOXES = 25;
+function freeDay(d = new Date()) { return d.getMonth() === 11 && d.getDate() === 25; }
+function freeBoxesLeft() { if (!freeDay()) return 0; const ds = dailyState(); return Math.max(0, FREE_BOXES - (ds.free || 0)); }
+const offerPrice = o => freeDay() ? 0 : o.price;
 function offerCard(o, personal) {
   const ds = dailyState(), n = ds.bought[o.id] || 0, left = o.limit - n, el = document.createElement('div');
   el.className = 'offer' + (personal ? ' mine' : '');
@@ -116,8 +122,8 @@ function offerCard(o, personal) {
   else { const b = BOX[o.box]; title = `${o.qty} × ${b.name}`; sub = 'Se guardan para abrirlas cuando quieras'; art = 'box'; }
   el.innerHTML = `${o.tag ? `<span class="otag">${o.tag}</span>` : ''}${o.disc ? `<span class="odisc">-${o.disc}%</span>` : ''}<div class="oart"></div>
     <div class="oname">${title}</div>${o.kind === 'char' || o.kind === 'star' ? rarTag(CHAR[o.char].rar) : ''}<div class="osub">${sub}</div>
-    <div class="oprice">${o.disc ? `<s>${fmtNum(o.base)}</s>` : ''}<span class="zeni"><i></i>${fmtNum(o.price)}</span></div>
-    <button class="btn small ${soldOut ? '' : 'gold'}" ${soldOut || save.zeni < o.price ? 'disabled' : ''}>${soldOut ? (left <= 0 ? 'COMPRADO' : 'AL MÁXIMO') : 'COMPRAR'}</button>
+    <div class="oprice">${freeDay() ? `<s>${fmtNum(o.price)}</s><b class="gold">GRATIS</b>` : `${o.disc ? `<s>${fmtNum(o.base)}</s>` : ''}<span class="zeni"><i></i>${fmtNum(o.price)}</span>`}</div>
+    <button class="btn small ${soldOut ? '' : 'gold'}" ${soldOut || save.zeni < offerPrice(o) ? 'disabled' : ''}>${soldOut ? (left <= 0 ? 'COMPRADO' : 'AL MÁXIMO') : 'COMPRAR'}</button>
     ${o.limit > 1 && !soldOut ? `<div class="olim">Quedan ${left}</div>` : ''}`;
   const a = el.querySelector('.oart');
   if (art === 'char') { const cv = document.createElement('canvas'); cv.width = 72; cv.height = 84; cv.className = 'pedestal'; paintPedestal(cv, CHAR[o.char], true); a.appendChild(cv); }
@@ -127,10 +133,10 @@ function offerCard(o, personal) {
   return el;
 }
 async function buyOffer(o) {
-  const ds = dailyState(); if ((ds.bought[o.id] || 0) >= o.limit || save.zeni < o.price) return;
+  const ds = dailyState(), price = offerPrice(o); if ((ds.bought[o.id] || 0) >= o.limit || save.zeni < price) return;
   const what = o.kind === 'box' ? BOX[o.box].name : o.kind === 'bundle' ? `${o.qty} × ${BOX[o.box].name}` : CHAR[o.char].name;
-  if (!(await ask(`¿Comprar ${what} por ${fmtNum(o.price)} zenis?`, 'COMPRAR'))) return;
-  save.zeni -= o.price; ds.bought[o.id] = (ds.bought[o.id] || 0) + 1;
+  if (!(await ask(price ? `¿Comprar ${what} por ${fmtNum(price)} zenis?` : `¿Llevarte ${what} gratis? ¡Feliz Navidad!`, price ? 'COMPRAR' : 'LLEVÁRMELO'))) return;
+  save.zeni -= price; ds.bought[o.id] = (ds.bought[o.id] || 0) + 1;
   if (o.kind === 'box') { persist(); openBox(BOX[o.box], 'paid'); return; }
   if (o.kind === 'bundle') { save.tickets[o.box] = (save.tickets[o.box] || 0) + o.qty; persist(); sfx('ball'); toastShop(`¡${o.qty} × ${BOX[o.box].name} guardadas! Ábrelas en CAJAS.`); renderShop2(); return; }
   const c = CHAR[o.char], res = grantChar(c); persist();
@@ -141,6 +147,7 @@ function renderShop2() {
   const tabs = $('#shopTabs'); tabs.innerHTML = '';
   [['today', 'HOY'], ['boxes', 'CAJAS']].forEach(([k, n]) => { const b = document.createElement('button'); b.className = 'btn small' + (shopTab === k ? ' on' : ''); b.textContent = n; b.onclick = () => { shopTab = k; sfx('click'); renderShop2(); }; tabs.appendChild(b); });
   const body = $('#shopBody'); body.innerHTML = '';
+  if (freeDay()) body.insertAdjacentHTML('beforeend', `<div class="panel shopsec freeday"><b class="px">🎄 ¡FELIZ NAVIDAD!</b><span>Hoy toda la tienda es <b class="gold">gratis</b>: las ofertas no cuestan nada y tienes <b class="gold">${freeBoxesLeft()}</b> aperturas de caja gratis.</span></div>`);
   if (shopTab === 'today') {
     // regalo diario
     const g = giftState(), gift = document.createElement('div'); gift.className = 'panel shopsec';
@@ -180,12 +187,12 @@ function renderShop2() {
         <div class="bpool"></div><div class="muted" style="text-align:center;font-size:17px">Tienes ${own}/${pool.length} de esta caja</div>
         <div class="odds">${RAR_ORDER.filter(r => o[r] > 0).map(r => `<span style="color:${RAR[r].col}">${RAR[r].name}</span><i><b style="width:${o[r]}%;background:${RAR[r].col}"></b></i><span>${Math.round(o[r])}%</span>`).join('')}</div>
         <button class="btn small" data-pay="i">🔍 VER CONTENIDO</button>
-        <button class="btn primary" data-pay="z" ${save.zeni >= b.price ? '' : 'disabled'}>ABRIR · ${fmtNum(b.price)}</button>
+        ${freeBoxesLeft() ? `<button class="btn primary" data-pay="f">🎄 ABRIR GRATIS</button>` : `<button class="btn primary" data-pay="z" ${save.zeni >= b.price ? '' : 'disabled'}>ABRIR · ${fmtNum(b.price)}</button>`}
         ${tk ? `<button class="btn gold" data-pay="t">ABRIR GRATIS (${tk})</button>` : ''}`);
       const bp = el.querySelector('.bpool');
       const show = b.pool ? pool : CHARS.filter(c => c.rar === 'L').concat(CHARS.filter(c => c.rar === 'E').slice(0, 5));
       show.slice(0, 14).forEach(c => { const pc = portraitCanvas(c.id, isUnlocked(c) ? '' : 'notown'); pc.title = c.name + ' · ' + RAR[c.rar].name; pc.style.borderColor = RAR[c.rar].col; bp.appendChild(pc); });
-      el.querySelectorAll('button').forEach(btn => btn.onclick = e => { e.stopPropagation(); if (btn.dataset.pay === 'i') inspectBox(b); else openBox(b, btn.dataset.pay === 't' ? 'ticket' : 'zeni'); });
+      el.querySelectorAll('button').forEach(btn => btn.onclick = e => { e.stopPropagation(); if (btn.dataset.pay === 'i') inspectBox(b); else openBox(b, btn.dataset.pay === 't' ? 'ticket' : btn.dataset.pay === 'f' ? 'free' : 'zeni'); });
       el.classList.add('inspect'); el.title = 'Haz clic para ver todo lo que puede tocar'; el.onclick = () => inspectBox(b);
       grid.appendChild(el);
     });
@@ -208,7 +215,7 @@ function inspectBox(b) {
     <div class="bi-odds">${RAR_ORDER.filter(r => o[r] > 0).map(r => `<span style="--rc:${RAR[r].col}"><b>${RAR[r].name}</b>${fmtPct(o[r])}</span>`).join('')}</div>
     <div class="bi-list"></div>
     <p class="muted" style="text-align:center;font-size:16px">Si te toca uno que ya tienes, gana una estrella (máx. ${MAX_STARS}★). Al máximo, te devuelve zenis.</p>
-    <div class="row center"><button class="btn primary bi-open" ${save.zeni >= b.price ? '' : 'disabled'}>ABRIR · ${fmtNum(b.price)}</button></div></div>`;
+    <div class="row center"><button class="btn primary bi-open" ${freeBoxesLeft() || save.zeni >= b.price ? '' : 'disabled'}>${freeBoxesLeft() ? '🎄 ABRIR GRATIS' : 'ABRIR · ' + fmtNum(b.price)}</button></div></div>`;
   drawCapsule(ov.querySelector('.bi-head canvas'), b.col);
   const list = ov.querySelector('.bi-list');
   RAR_ORDER.forEach(r => {
@@ -228,7 +235,7 @@ function inspectBox(b) {
   });
   ov.onclick = e => { if (e.target === ov) closeInspect(); };
   ov.querySelector('.bi-x').onclick = closeInspect;
-  ov.querySelector('.bi-open').onclick = () => { closeInspect(); openBox(b, 'zeni'); };
+  ov.querySelector('.bi-open').onclick = () => { closeInspect(); openBox(b, freeBoxesLeft() ? 'free' : 'zeni'); };
   document.body.appendChild(ov);
   ov.querySelector('.bi-x').focus();
 }
@@ -313,6 +320,7 @@ try { if ('speechSynthesis' in window) { speechSynthesis.getVoices(); speechSynt
 function openBox(b, pay) {
   if (pay === 'ticket') { if (!(save.tickets[b.id] > 0)) return; save.tickets[b.id]--; }
   else if (pay === 'zeni') { if (save.zeni < b.price) return; save.zeni -= b.price; }
+  else if (pay === 'free') { if (freeBoxesLeft() <= 0) return; const ds = dailyState(); ds.free = (ds.free || 0) + 1; }
   unlockSpeech();
   const win = rollBox(b), res = grantChar(win); save.stats.boxes++; trackMis('boxes', 1); persist();
   state = 'gacha'; showScreen('reveal');
@@ -351,8 +359,9 @@ function showResult(c, res, box, pay) {
   paintSprite($('#rvCv'), c.id);
   const msg = res.kind === 'new' ? `<div class="new">¡NUEVO GUERRERO!</div>` : res.kind === 'star' ? `<div class="gold" style="font-size:20px;margin-top:6px">Repetido: ${starTxt(res.stars)} (+poder)</div>` : `<div class="gold" style="font-size:20px;margin-top:6px">Ya está al máximo: +${fmtNum(res.z)} zenis</div>`;
   $('#rvText').innerHTML = `${rarTag(c.rar)}<div class="nm">${c.name}</div>${msg}`;
-  const again = box && (pay === 'ticket' ? save.tickets[box.id] > 0 : pay === 'zeni' && save.zeni >= box.price);
-  $('#rvBtns').innerHTML = `${again ? `<button class="btn primary" id="rvAgain">OTRA${pay === 'ticket' ? ' GRATIS' : ' · ' + fmtNum(box.price)}</button>` : ''}<button class="btn" id="rvPlay">JUGAR CON ${c.name.toUpperCase()}</button><button class="btn" id="rvBack">VOLVER A LA TIENDA</button>`;
+  if (pay === 'free' && !freeBoxesLeft()) pay = 'zeni';
+  const again = box && (pay === 'ticket' ? save.tickets[box.id] > 0 : pay === 'free' ? freeBoxesLeft() > 0 : pay === 'zeni' && save.zeni >= box.price);
+  $('#rvBtns').innerHTML = `${again ? `<button class="btn primary" id="rvAgain">OTRA${pay === 'ticket' || pay === 'free' ? ' GRATIS' : ' · ' + fmtNum(box.price)}</button>` : ''}<button class="btn" id="rvPlay">JUGAR CON ${c.name.toUpperCase()}</button><button class="btn" id="rvBack">VOLVER A LA TIENDA</button>`;
   if (res.kind === 'star') {
     $('#rvBtns').insertAdjacentHTML('afterbegin', `<button class="btn gold" id="rvSell">CAMBIAR POR +${fmtNum(REFUND[c.rar])} ZENIS</button>`);
     $('#rvSell').onclick = () => { const z = sellDup(c.id); $('#rvSell').remove(); if (z) $('#rvText').querySelector('.gold').textContent = `Cambiado por +${fmtNum(z)} zenis`; };

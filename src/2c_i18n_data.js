@@ -71,6 +71,14 @@ const TR = {
   'Tu ataque principal se lanza solo. Las técnicas nuevas se lanzan con las teclas 1-5 o tocando su casilla en la barra de abajo.': ['El teu atac principal es llança sol. Les tècniques noves es llancen amb les tecles 1-5 o tocant la seva casella a la barra de baix.', 'Your main attack fires on its own. New techniques are cast with keys 1-5 or by tapping their slot on the bottom bar.'],
   'Esquiva con Shift (o el botón ESQUIVA): durante la esquiva no te hacen daño. Los enemigos que parpadean en rojo van a embestir.': ['Esquiva amb Shift (o el botó ESQUIVA): mentre esquives no et fan mal. Els enemics que parpellegen en vermell envestiran.', 'Dodge with Shift (or the DODGE button): you can’t be hurt while dodging. Enemies flashing red are about to charge.'],
   'ESQUIVA': ['ESQUIVA', 'DODGE'],
+  "GRATIS": ["GRATIS", "FREE"],
+  "¡FELIZ NAVIDAD!": ["BON NADAL!", "MERRY CHRISTMAS!"],
+  "Hoy toda la tienda es": ["Avui tota la botiga és", "Today the whole shop is"],
+  "gratis": ["gratis", "free"],
+  ": las ofertas no cuestan nada y tienes": [": les ofertes no costen res i tens", ": offers cost nothing and you have"],
+  "aperturas de caja gratis.": ["obertures de caixa gratis.", "free box openings."],
+  "¡Hoy todo es gratis!": ["Avui tot és gratis!", "Everything is free today!"],
+  "LLEVÁRMELO": ["ME L’EMPORTO", "TAKE IT"],
   "Tu ataque principal se lanza solo. Las técnicas nuevas se lanzan con Q, E, Z, X y C (o tocando su casilla en la barra de abajo).": ["El teu atac principal es llança sol. Les tècniques noves es llancen amb Q, E, Z, X i C (o tocant la seva casella a la barra de baix).", "Your main attack fires on its own. New techniques are cast with Q, E, Z, X and C (or by tapping their slot on the bottom bar)."],
   "Esquiva con Espacio (o el botón ESQUIVA): durante la esquiva no te hacen daño. Los enemigos que parpadean en rojo van a embestir.": ["Esquiva amb Espai (o el botó ESQUIVA): mentre esquives no et fan mal. Els enemics que parpellegen en vermell envestiran.", "Dodge with Space (or the DODGE button): you can’t be hurt while dodging. Enemies flashing red are about to charge."],
   "Pulsa F (o toca el botón redondo) para usar la técnica especial de tu guerrero.": ["Prem F (o toca el botó rodó) per fer servir la tècnica especial del teu guerrer.", "Press F (or tap the round button) to use your warrior’s special technique."],
@@ -1543,6 +1551,7 @@ const TR = {
 // Patrones para textos con nombres o datos dentro (se traducen las partes)
 const PAT = (ca, en) => ({ ca, en });
 const I18N_PATTERNS = [
+  [/^¿Llevarte (.+) gratis\? ¡Feliz Navidad!$/, PAT(m => `T’emportes ${L(m[1])} gratis? Bon Nadal!`, m => `Take ${L(m[1])} for free? Merry Christmas!`)],
   [/^¡(.+) SE ENFURECE!$/, PAT(m => `${L(m[1])} S'ENFUREIX!`, m => `${L(m[1])} IS ENRAGED!`)],
   [/^(.+) queda aturdido$/, PAT(m => `${L(m[1])} queda atordit`, m => `${L(m[1])} is stunned`)],
   [/^TECLA ([A-Z0-9]): (.+)$/, PAT(m => `TECLA ${m[1]}: ${L(m[2])}`, m => `KEY ${m[1]}: ${L(m[2])}`)],
