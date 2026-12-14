@@ -17,7 +17,7 @@ function newRun(cid, si, opt = {}) {
     ev: null, evT: 95, moonDone: 0, fuse: 0, fuseNeed: 150, fusionPair: null, buddy: null,
     stat: { specials: 0, events: 0, fusions: 0, evos: 0, trans: 0, shenron: 0, buddySp: 0, crates: 0, chests: 0, shrines: 0, healed: 0 },
     objs: [], objT: 0, curse: 0,
-    tut: save.tut ? null : [[1, 'Muévete con WASD o las flechas. En el móvil, arrastra el dedo por la pantalla.'], [8, 'Tu ataque principal se lanza solo. Las técnicas nuevas se lanzan con las teclas 1-5 o tocando su casilla en la barra de abajo.'], [19, 'Esquiva con Shift (o el botón ESQUIVA): durante la esquiva no te hacen daño. Los enemigos que parpadean en rojo van a embestir.'], [15, 'Recoge los cristales de ki para subir de nivel y elegir mejoras.'], [24, 'Los enemigos con nombre naranja sueltan Bolas de Dragón. ¡Reúne las 7!'], [31, 'Pulsa Espacio o Q (o toca el botón redondo) para usar la técnica especial de tu guerrero.'], [42, 'Rompe cajas y jarrones: sueltan comida que cura. Las fuentes azules también te curan.'], [52, 'Quédate en un altar de ki para cargarlo y ganar una bendición. Los cofres se abren con zenis.']], shake: 0, flash: 0, victoryT: -1, killedBosses: [], seen: {}, endT: -1, auraT: 0, pid: 0, maxCombo: 0,
+    tut: save.tut ? null : [[1, 'Muévete con WASD o las flechas. En el móvil, arrastra el dedo por la pantalla.'], [8, 'Tu ataque principal se lanza solo. Las técnicas nuevas se lanzan con Q, E, Z, X y C (o tocando su casilla en la barra de abajo).'], [19, 'Esquiva con Espacio (o el botón ESQUIVA): durante la esquiva no te hacen daño. Los enemigos que parpadean en rojo van a embestir.'], [15, 'Recoge los cristales de ki para subir de nivel y elegir mejoras.'], [24, 'Los enemigos con nombre naranja sueltan Bolas de Dragón. ¡Reúne las 7!'], [31, 'Pulsa F (o toca el botón redondo) para usar la técnica especial de tu guerrero.'], [42, 'Rompe cajas y jarrones: sueltan comida que cura. Las fuentes azules también te curan.'], [52, 'Quédate en un altar de ki para cargarlo y ganar una bendición. Los cofres se abren con zenis.']], shake: 0, flash: 0, victoryT: -1, killedBosses: [], seen: {}, endT: -1, auraT: 0, pid: 0, maxCombo: 0,
   };
   P = {
     x: 0, y: 0, r: 6, dirx: 1, diry: 0, face: 1, ft: 0, frame: 0, inv: 1, moving: false,
@@ -301,7 +301,7 @@ function updateEProjs(dt) {
 function killEnemy(e, w) {
   if (e.dead) return;
   e.dead = true; G.kills++;
-  if (G.fusionPair && !P.fused && G.fuse < G.fuseNeed && ++G.fuse >= G.fuseNeed) { floatText(FINE_PTR ? '¡FUSIÓN LISTA! PULSA F' : '¡FUSIÓN LISTA!', '#ffd23f'); sfx('ball'); }
+  if (G.fusionPair && !P.fused && G.fuse < G.fuseNeed && ++G.fuse >= G.fuseNeed) { floatText(FINE_PTR ? '¡FUSIÓN LISTA! PULSA V' : '¡FUSIÓN LISTA!', '#ffd23f'); sfx('ball'); }
   if (e.elite && !e.boss) hitstop(.02);
   const luck = P.luck;
   burst(e.x, e.y - e.h / 2, e.boss ? 40 : e.elite ? 16 : 5, e.boss ? e.aura : '#ffffff', e.boss ? 3 : 1.4);
@@ -574,14 +574,16 @@ function fireWeapon(w) {
 }
 function shuffle(a) { for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1));[a[i], a[j]] = [a[j], a[i]]; } return a; }
 /* Barra de técnicas: el ataque con el que empieza el guerrero (casilla AUTO) se dispara solo; los que vas
-   consiguiendo se lanzan a mano con su tecla (1-5), tocando su casilla o con el mando, y después se recargan.
+   consiguiendo se lanzan a mano con su tecla (Q, E, Z, X, C o 1-5), tocando su casilla o con el mando, y después se recargan.
    El aura y la barrera de ki no son un disparo: al lanzarlas se quedan activas unos segundos.
    Con la opción «Disparo automático» todo se lanza solo. */
 const ACTIVE_W = { aura: { dur: 4, cd: 6 }, orbital: { dur: 5, cd: 7 } };
 const touchSlots = {};
 const autoFire = () => !!save.opts.autofire;
+// Teclas de la barra, al alcance de la mano izquierda sin soltar WASD (los números 1-5 también valen)
+const SLOT_KEYS = ['KeyQ', 'KeyE', 'KeyZ', 'KeyX', 'KeyC'], SLOT_LABEL = ['Q', 'E', 'Z', 'X', 'C'];
 function heldSlot(i) {
-  return !!(keys['Digit' + i] || keys['Numpad' + i] || Object.values(touchSlots).includes(i) || (pad.on && pad.slots && pad.slots[i - 1]));
+  return !!(keys[SLOT_KEYS[i - 1]] || keys['Digit' + i] || keys['Numpad' + i] || Object.values(touchSlots).includes(i) || (pad.on && pad.slots && pad.slots[i - 1]));
 }
 function dash() {
   if (state !== 'play' || P.dashCd > 0 || P.hp <= 0 || (G.intro && G.intro.t > 0)) return;
@@ -880,7 +882,7 @@ function buildChoices(count) {
   return out;
 }
 function applyChoice(o) {
-  if (o.t === 'wnew') { P.weapons.push(newWeapon(o.id)); if (!autoFire()) floatText((FINE_PTR ? `TECLA ${P.weapons.length - 1}: ` : '') + WEAPONS[o.id].name.toUpperCase(), WEAPONS[o.id].col); }
+  if (o.t === 'wnew') { P.weapons.push(newWeapon(o.id)); if (!autoFire()) floatText((FINE_PTR ? `TECLA ${SLOT_LABEL[P.weapons.length - 2] || ''}: ` : '') + WEAPONS[o.id].name.toUpperCase(), WEAPONS[o.id].col); }
   else if (o.t === 'wup') P.weapons.find(w => w.id === o.id).lvl++;
   else if (o.t === 'evo') { const w = P.weapons.find(w => w.id === o.id); w.evo = true; G.stat.evos++; banner('¡EVOLUCIÓN!', WEAPONS[o.id].evo.name); sfx('trans'); markSeen('evo_' + o.id); }
   else if (o.t === 'pnew') P.passives.push({ id: o.id, lvl: 1 });

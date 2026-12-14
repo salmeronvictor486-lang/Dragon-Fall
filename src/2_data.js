@@ -502,7 +502,7 @@ CHARS.push({ id: 'goku_xmas', name: 'Goku Navideño', saga: 'Temporada Navideña
   mods: { might: .1, luck: .2, greed: .2 }, forms: [{ lv: 10, name: 'Goku SSJ', spr: 'goku_ssj', bonus: { might: .2, spd: .05 } }, { lv: 25, name: 'Goku SSJ Blue', spr: 'goku_blue', bonus: { might: .25, cd: .1 } }],
   unlock: { season: 'xmas', txt: 'Premio del pase de la Temporada Navideña' } });
 const CHAR = Object.fromEntries(CHARS.map(c => [c.id, c]));
-/* ---------------- TÉCNICAS ESPECIALES (una por guerrero, Espacio/Q o botón) ---------------- */
+/* ---------------- TÉCNICAS ESPECIALES (una por guerrero, tecla F o botón) ---------------- */
 // fx: lista de efectos [tipo, parámetros] que se encadenan. dmg escala con nivel y poder.
 const SPECIALS = {
   goku: { name: 'Teletransporte + Kamehameha', cd: 18, col: '#5fd0ff', desc: 'Aparece junto al enemigo más cercano y suelta un Kamehameha enorme.', fx: [['dash', { dist: 80, dmg: 30 }], ['beam', { len: 280, wd: 30, dmg: 30, life: .9 }]] },

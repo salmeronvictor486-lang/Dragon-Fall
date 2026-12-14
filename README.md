@@ -33,7 +33,7 @@ Llegan los Saibaman. Luego los soldados de Freezer, los Cell Jr., los esbirros d
 
 Recoge ki, sube de nivel y elige mejoras hasta montar tu combinación definitiva. Junta un ataque al máximo con su pasiva para **evolucionarlo** (Kamehameha + Kaio-ken = **Kamehameha x10**). Llega al nivel justo y **transfórmate**: Goku pasa de Super Saiyan a SSJ3, SSJ Blue y **Ultra Instinto**.
 
-Reúne las **7 Bolas de Dragón** y Shenron te concederá un deseo. Y si el jefe final se te resiste, pulsa **Espacio** y suelta tu técnica especial.
+Reúne las **7 Bolas de Dragón** y Shenron te concederá un deseo. Y si el jefe final se te resiste, pulsa **F** y suelta tu técnica especial.
 
 <table>
 <tr>
@@ -193,13 +193,13 @@ Se juega igual de bien en el móvil: arrastra el dedo para moverte y toca el bot
 | Acción | ⌨️ Teclado | 📱 Móvil | 🎮 Mando |
 |:--|:--|:--|:--|
 | Moverse | WASD / flechas | Arrastrar el dedo | Stick o cruceta |
-| Técnicas de la barra | **1 – 5** (mantén para repetir) | Tocar su casilla | B, X, Y, LB, RB |
-| Esquiva | **Shift** (o C) | Botón ESQUIVA | RT |
-| Técnica especial | **Espacio** (o E, Q) | Botón redondo | A |
-| Fusión | **F** | Botón de fusión | LT / Select |
+| Técnicas de la barra | **Q · E · Z · X · C** (o 1 – 5; mantén para repetir) | Tocar su casilla | B, X, Y, LB, RB |
+| Esquiva | **Espacio** (o Shift) | Botón ESQUIVA | RT |
+| Técnica especial | **F** | Botón redondo | A |
+| Fusión | **V** | Botón de fusión | LT / Select |
 | Pausa | Esc / P | Botón `II` | Start |
 
-El ataque con el que empieza tu guerrero se **dispara solo** (casilla AUTO). Cada técnica nueva que consigues ocupa una casilla de la **barra de abajo** (hasta 5 más): se lanza con su número, apunta sola al enemigo más cercano, pega un **25 % más** por lanzarla a mano y después se **recarga**. El Aura de Ki y la Barrera de Ki se quedan activas unos segundos al lanzarlas. Si prefieres que todo se lance solo, activa **Disparo automático** en Opciones.
+El ataque con el que empieza tu guerrero se **dispara solo** (casilla AUTO). Cada técnica nueva que consigues ocupa una casilla de la **barra de abajo** (hasta 5 más): se lanza con su tecla (Q, E, Z, X o C), apunta sola al enemigo más cercano, pega un **25 % más** por lanzarla a mano y después se **recarga**. El Aura de Ki y la Barrera de Ki se quedan activas unos segundos al lanzarlas. Si prefieres que todo se lance solo, activa **Disparo automático** en Opciones.
 
 La **esquiva** te lanza unos metros y te hace invulnerable un instante (recarga de 2,2 s). Úsala contra los enemigos que **parpadean en rojo**: van a embestirte. Y cada jefe que derrotas te da una **mejora gratis**.
 

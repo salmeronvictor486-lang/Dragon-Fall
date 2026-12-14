@@ -400,7 +400,7 @@ function drawClashUI(c, small) {
   txt(FINE_PTR ? '¡MACHACA ESPACIO!' : '¡TOCA LA PANTALLA SIN PARAR!', SWd / 2, y + h + (small ? 34 : 42), small ? 9 : 13, pulse ? '#ffffff' : '#ffd23f', 'center');
   txt(Math.ceil(c.max - c.t) + ' s', SWd / 2, y + h / 2 + 1, small ? 7 : 9, '#ffffff', 'center');
 }
-/* Botón de técnica especial (abajo a la derecha). Espacio, E o Q, o tocarlo. */
+/* Botón de técnica especial (abajo a la derecha). Tecla F o tocarlo. */
 let spBtn = null;
 const FINE_PTR = matchMedia('(pointer:fine)').matches;
 function drawSpecialBtn(small) {
@@ -419,10 +419,10 @@ function drawSpecialBtn(small) {
   ctx.strokeStyle = ready ? '#ffffff' : sp.col; ctx.beginPath(); ctx.arc(x, y, r, -Math.PI / 2, -Math.PI / 2 + fr * TAU); ctx.stroke();
   if (!ready) txt(String(Math.ceil(P.spT)), x, y + 1, small ? 12 : 14, '#ffffff', 'center');
   txt(ready ? '¡LISTA!' : 'ESPECIAL', x, y - r - 12, small ? 6 : 7, ready ? sp.col : '#8a90b8', 'center');
-  if (FINE_PTR) keycap('Q', x - r * .78, y - r * .78);
+  if (FINE_PTR) keycap('F', x - r * .78, y - r * .78);
   drawDashBtn(small, x, y - r - (small ? 52 : 58));
 }
-/* Botón de esquiva, encima del especial (Shift en el teclado, RT en el mando) */
+/* Botón de esquiva, encima del especial (Espacio o Shift en el teclado, RT en el mando) */
 let dashBtn = null;
 function drawDashBtn(small, x, y) {
   const r = small ? 20 : 22, ready = P.dashCd <= 0, fr = ready ? 1 : clamp(1 - P.dashCd / DASH_CD, 0, 1);
@@ -447,7 +447,7 @@ function drawHotbar(small) {
   for (let i = 0; i < N; i++) {
     const x = x0 + i * (sz + gap), w = P.weapons[i];
     hotbar.push({ x, y, s: sz, i });
-    if (!w) { ctx.globalAlpha = .4; draw9(ctx, 'slot', x, y, sz, sz, S); ctx.globalAlpha = 1; if (FINE_PTR) txt(String(i), x + sz / 2, y + sz / 2 + 1, small ? 7 : 8, '#4a5384', 'center'); continue; }
+    if (!w) { ctx.globalAlpha = .4; draw9(ctx, 'slot', x, y, sz, sz, S); ctx.globalAlpha = 1; if (FINE_PTR) txt(SLOT_LABEL[i - 1], x + sz / 2, y + sz / 2 + 1, small ? 7 : 8, '#4a5384', 'center'); continue; }
     const d = WEAPONS[w.id], col = w.evo ? '#ffd23f' : d.col, auto = i === 0, on = w.act > 0, ready = !auto && !(w.cdT > 0);
     if (ready) { ctx.globalAlpha = .2 + .25 * pulse; ctx.fillStyle = col; ctx.fillRect(x - 3, y - 3, sz + 6, sz + 6); ctx.globalAlpha = 1; }
     draw9(ctx, w.evo ? 'evo' : 'slot', x, y, sz, sz, S);
@@ -465,11 +465,11 @@ function drawHotbar(small) {
     if (w.castFx > 0) { ctx.globalAlpha = w.castFx / .18 * .7; ctx.fillStyle = '#ffffff'; ctx.fillRect(x + 3, y + 3, sz - 6, sz - 6); ctx.globalAlpha = 1; }
     txt(w.evo ? '★' : String(w.lvl), x + sz - 7, y + sz - 8, small ? 6 : 7, w.evo ? '#ffd23f' : '#ffffff', 'center');
     if (auto) txt('AUTO', x + sz / 2, y - 6, small ? 5 : 6, '#9fd8ff', 'center');
-    else if (FINE_PTR) txt(String(i), x + 7, y + 8, small ? 7 : 8, ready ? '#ffffff' : '#8a90b8', 'center');
+    else if (FINE_PTR) txt(SLOT_LABEL[i - 1], x + 7, y + 8, small ? 7 : 8, ready ? '#ffffff' : '#8a90b8', 'center');
   }
   if (!G.casted && P.weapons[1] && !(G.intro && G.intro.t > 0)) {
     ctx.globalAlpha = .6 + .4 * pulse;
-    txt(FINE_PTR ? 'PULSA 1 PARA LANZAR TU TÉCNICA' : '¡TOCA LA CASILLA 1!', x0 + tw / 2, y - 14, small ? 7 : 8, '#ffd23f', 'center');
+    txt(FINE_PTR ? 'PULSA Q PARA LANZAR TU TÉCNICA' : '¡TOCA LA CASILLA 1!', x0 + tw / 2, y - 14, small ? 7 : 8, '#ffd23f', 'center');
     ctx.globalAlpha = 1;
   }
 }
@@ -866,7 +866,7 @@ function statBars(c) {
   return `<div class="statbars">${rows.map(([n, v, t]) => `<span>${n}</span><i><b style="width:${Math.round(clamp(v, .05, 1) * 100)}%"></b></i><span class="gold">${t}</span>`).join('')}</div>`;
 }
 const starTxt = n => '★'.repeat(n) + '☆'.repeat(MAX_STARS - n);
-const spInfo = id => { const sp = SPECIALS[id]; return sp ? `<div class="spinfo" style="--sc:${sp.col}"><b class="px">⚡ ${sp.name}</b><span class="muted">${sp.desc}</span><small>Técnica especial · tecla Espacio/Q o botón · recarga ${sp.cd} s</small></div>` : ''; };
+const spInfo = id => { const sp = SPECIALS[id]; return sp ? `<div class="spinfo" style="--sc:${sp.col}"><b class="px">⚡ ${sp.name}</b><span class="muted">${sp.desc}</span><small>Técnica especial · tecla F o botón · recarga ${sp.cd} s</small></div>` : ''; };
 const rarTag = r => `<span class="rar" style="background:${RAR[r].col}">${RAR[r].name.toUpperCase()}</span>`;
 function renderSelect() {
   $('#zSel').innerHTML = `<i></i>${fmtNum(save.zeni)}`;
@@ -1290,11 +1290,11 @@ function onKey(e) {
   if (state === 'play' && G && G.intro && ['Space', 'Enter', 'Escape'].includes(e.code)) { G.intro.t = Math.min(G.intro.t, .15); return; }
   if (state === 'play' && G && G.clash && e.code !== 'Escape' && e.code !== 'KeyP') { e.preventDefault(); if (!e.repeat) clashPress(); return; }
   if (state === 'play' && (e.code === 'Escape' || e.code === 'KeyP')) { pauseGame(); return; }
-  // Técnicas: teclas 1-5 (también se leen cada fotograma en updateWeapons). Especial: Espacio, E o Q. Fusión: F. Esquiva: Shift o C.
-  if (state === 'play' && ['Space', 'KeyE', 'KeyQ'].includes(e.code)) { e.preventDefault(); useSpecial(); return; }
-  if (state === 'play' && e.code === 'KeyF') { startFusion(); return; }
-  if (state === 'play' && ['ShiftLeft', 'ShiftRight', 'KeyC'].includes(e.code)) { dash(); return; }
-  if (state === 'play' && !save.opts.autofire) { const m = e.code.match(/^(?:Digit|Numpad)([1-5])$/); if (m) { castWeapon(+m[1]); return; } }
+  // Técnicas: Q, E, Z, X, C o 1-5 (también se leen cada fotograma en updateWeapons). Especial: F. Fusión: V. Esquiva: Espacio o Shift.
+  if (state === 'play' && e.code === 'KeyF') { useSpecial(); return; }
+  if (state === 'play' && e.code === 'KeyV') { startFusion(); return; }
+  if (state === 'play' && ['Space', 'ShiftLeft', 'ShiftRight'].includes(e.code)) { e.preventDefault(); dash(); return; }
+  if (state === 'play' && !save.opts.autofire) { const k = SLOT_KEYS.indexOf(e.code); if (k >= 0) { castWeapon(k + 1); return; } const m = e.code.match(/^(?:Digit|Numpad)([1-5])$/); if (m) { castWeapon(+m[1]); return; } }
   if (state === 'paused' && (e.code === 'Escape' || e.code === 'KeyP')) { resumeGame(); return; }
   if (state === 'shrine') { const m = e.code.match(/^(?:Digit|Numpad)([1-3])$/); if (m) { pickBoon(+m[1] - 1); return; } }
   if (state === 'levelup') {
