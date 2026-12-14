@@ -10,7 +10,40 @@ function drawEnt(spr, x, y, sc, face, frame, variant, squash, view) {
   const s = getSpriteV(spr, frame, face < 0, variant || '', view || 0);
   let w = Math.round(s.width * sc), h = Math.round(s.height * sc);
   if (squash) { w = Math.round(w * 1.12); h = Math.round(h * .9); }
-  lx.drawImage(s, rd(x - w / 2 - camX), rd(y - h - camY + 1 - (frame & 1)), w, h);
+  const top = y - h - camY + 1 - (frame & 1);
+  lx.drawImage(s, rd(x - w / 2 - camX), rd(top), w, h);
+  if (hatOn && !variant && spr !== 'goku_xmas') drawSantaHat(x - camX, top, sc, face);
+}
+// Gorro de Papá Noel encima de la cabeza (Temporada Navideña): ribete blanco, cuerpo rojo caído hacia atrás y borla
+let hatOn = false;
+function drawSantaHat(cx, top, sc, face) {
+  const u = Math.max(1, sc), by = top + 3.2 * sc, d = face < 0 ? 1 : -1;
+  lx.fillStyle = '#7a0c12'; lx.fillRect(rd(cx - 4.5 * u), rd(by - 4.2 * u), 9 * u, 4.4 * u);
+  lx.fillStyle = '#d8262e';
+  for (let i = 0; i < 4; i++) { const wd = (8 - i * 2) * u; lx.fillRect(rd(cx - wd / 2 + d * i * .8 * u), rd(by - (i + 1) * u), wd, u + .5); }
+  lx.fillStyle = '#f6f6fa'; lx.fillRect(rd(cx - 5 * u), rd(by), 10 * u, 1.6 * u);
+  lx.fillRect(rd(cx + d * 4 * u - u), rd(by - 5 * u), 2 * u, 2 * u);
+}
+/* Nieve de temporada: copos con parallax y un velo frío sobre el escenario */
+const SNOW = [];
+function drawSnow(dt) {
+  const want = Math.round(VW * VH / 1800);
+  while (SNOW.length < want) SNOW.push({ x: Math.random() * VW, y: Math.random() * VH, s: Math.random(), ph: Math.random() * TAU });
+  lx.fillStyle = 'rgba(225,238,255,.13)'; lx.fillRect(0, 0, VW, VH);
+  for (const q of SNOW) {
+    q.y += (10 + q.s * 22) * dt; q.ph += dt * (1 + q.s); q.x += Math.sin(q.ph) * 6 * dt;
+    if (q.y > VH + 3) { q.y = -3; q.x = Math.random() * VW; } if (q.x < -3) q.x = VW + 2; if (q.x > VW + 3) q.x = -2;
+    lx.globalAlpha = .55 + q.s * .4; lx.fillStyle = '#ffffff'; const z = q.s > .75 ? 2 : 1; lx.fillRect(Math.round(q.x), Math.round(q.y), z, z);
+  }
+  lx.globalAlpha = 1;
+}
+// Regalo que sueltan los enemigos en la Temporada Navideña
+function drawGift(px, py, t) {
+  const b = Math.round(Math.sin(t * 6) * .6);
+  lx.fillStyle = '#0d0716'; lx.fillRect(px - 4, py - 3 + b, 9, 8);
+  lx.fillStyle = '#d8262e'; lx.fillRect(px - 3, py - 2 + b, 7, 6);
+  lx.fillStyle = '#ffd23f'; lx.fillRect(px, py - 2 + b, 1, 6); lx.fillRect(px - 3, py + b, 7, 1);
+  lx.fillRect(px - 2, py - 4 + b, 2, 2); lx.fillRect(px + 1, py - 4 + b, 2, 2);
 }
 /* Marcas de los enemigos con comportamiento propio */
 function drawEnemyMark(e, t) {
@@ -121,6 +154,7 @@ function renderWorld(dt) {
     if (p.k === 'ball') { lx.globalAlpha = .4 + Math.sin(p.t * 6) * .2; circ(p.x, p.y + bob, 9, '#ff8a1c'); lx.globalAlpha = 1; drawDragonBall(lx, px, py, 5, p.v); }
     else if (p.k === 'capsule') { lx.globalAlpha = .35; circ(p.x, p.y + bob, 12, '#ffd23f'); lx.globalAlpha = 1; lx.drawImage(makeIcon('cap', '#fff'), px - 9, py - 9, 18, 18); }
     else if (p.k === 'zeni') drawCoin(px, py, p.t + p.x);
+    else if (p.k === 'gift') drawGift(px, py, p.t + p.x);
     else if (p.k === 'food') drawFood(px, py);
     else lx.drawImage(makeIcon(p.k === 'senzu' ? 'senzu' : 'radar', p.k === 'radar' ? '#59d66b' : '#ffd23f'), px - 6, py - 6);
   }
@@ -279,6 +313,7 @@ function renderWorld(dt) {
     } else { circ(b.x, b.y, b.r + 1, OUTLINE); circ(b.x, b.y, b.r, b.col); circ(b.x, b.y, b.r * .45, '#ffffff'); }
   }
   if (G.clash) drawClashWorld(G.clash);
+  if (G.xmas) drawSnow(state === 'play' ? dt : 0);
   drawAtmosphere(G.stage.id, state === 'play' ? dt : 0);
 }
 /* Choque de rayos: tu rayo y el del jefe se encuentran en un punto que se mueve según quién empuja más */
@@ -732,9 +767,11 @@ function renderMenuBG(dt) {
       drawShadow(x, gy, 10 * sc); drawAura(x, gy, 28 * sc, '#ffd43a', t * 1.2 + x, true); drawEnt(id, x, gy + rd(Math.sin(t * 2 + x) * 1.5), sc, f, 0);
     });
   }
+  if (SEASON) drawSnow(dt);
 }
 function render(dt) {
   const inGame = G && P && ['play', 'levelup', 'paused', 'shenron', 'capsule', 'over', 'shrine'].includes(state);
+  hatOn = inGame ? !!G.xmas : !!SEASON;   // gorros de Papá Noel en la partida de temporada y en el menú durante la temporada
   // el mundo se dibuja directamente en la pantalla, escalado: se mueve de píxel en píxel de pantalla
   const smooth = inGame && save.opts.smooth !== false && !perfLow;
   RDK = smooth ? ZOOM * DPR : 1;
@@ -789,6 +826,7 @@ function renderTitle() {
   if (ACCT) renderAccountBadge();
 }
 $('#bPlay').onclick = () => { audioInit(); go('select'); };
+if (SEASON) { const xb = $('#bXmas'); xb.hidden = false; xb.onclick = () => { audioInit(); save.mode = 'xmas'; persist(); go('select'); }; }
 $('#bDex').onclick = () => go('dex');
 $('#bMis').onclick = () => { audioInit(); go('missions'); };
 $('#bRank').onclick = () => { audioInit(); go('rank'); };
@@ -899,9 +937,9 @@ function stagePreview(cv2, st) {
   const h = getSprite(selChar, 0, false); x.drawImage(h, 22, 30, h.width, h.height);
 }
 function renderStages() {
-  const mode = save.mode === 'inf' && endlessUnlocked() ? 'inf' : save.mode === 'day' ? 'day' : 'saga';
+  const mode = save.mode === 'inf' && endlessUnlocked() ? 'inf' : save.mode === 'day' ? 'day' : save.mode === 'xmas' && SEASON ? 'xmas' : 'saga';
   const mt = $('#modeTabs'); mt.innerHTML = '';
-  [['saga', 'SAGAS'], ['inf', '∞ SUPERVIVENCIA'], ['day', '⚡ RETO DIARIO']].forEach(([k, n]) => {
+  [...(SEASON ? [['xmas', '🎄 NAVIDAD']] : []), ['saga', 'SAGAS'], ['inf', '∞ SUPERVIVENCIA'], ['day', '⚡ RETO DIARIO']].forEach(([k, n]) => {
     const b = document.createElement('button'); b.className = 'btn small' + (mode === k ? ' on' : ''); b.textContent = n;
     if (k === 'inf' && !endlessUnlocked()) { b.disabled = true; b.textContent += ' 🔒'; b.title = 'Completa la Saga Saiyan para desbloquearlo'; }
     b.onclick = () => { save.mode = k; persist(); sfx('click'); renderStages(); }; mt.appendChild(b);
@@ -910,8 +948,9 @@ function renderStages() {
   if (mode === 'day') { renderDaily(); return; }
   $('#modeInfo').innerHTML = mode === 'inf'
     ? `Aguanta todo lo que puedas: los enemigos no paran de hacerse más fuertes y los jefes vuelven una y otra vez. Tu récord: <b class="gold">${fmtNum(save.stats.bestInf)}</b> puntos. Elige el escenario.`
-    : DIFFS[0].desc;
+    : mode === 'xmas' ? 'Temporada Navideña: juega cualquier saga con nieve, gorros de Papá Noel y enemigos que sueltan <b class="gold">regalos</b>. Cada jefe suelta 24. Con los regalos avanzas en el pase y desbloqueas premios.' : DIFFS[0].desc;
   const g = $('#stageGrid'); g.innerHTML = '';
+  if (mode === 'xmas') g.appendChild(seasonPanel());
   STAGES.forEach((st, i) => {
     const un = stageUnlocked(i), b = document.createElement('button');
     b.className = 'stage' + (un ? '' : ' locked') + (mode === 'saga' && save.cleared[st.id] ? ' done' : '');
@@ -922,12 +961,28 @@ function renderStages() {
     const lockTxt = '🔒 Completa la saga anterior';
     b.insertAdjacentHTML('beforeend', `<div class="in"><div class="t">${i + 1}. ${st.name}</div><div class="s">${st.place}</div><div class="s" style="color:#cfd6f5">${un ? st.desc : lockTxt}</div>
       <div class="s">Jefes: ${st.bosses.map(b => save.seen[b[1]] ? BOSSES[b[1]].name : '???').join(' · ')}</div>${best && mode === 'saga' ? `<div class="s gold">Récord: ${fmtTime(best.t)} · Nv ${best.lvl}</div>` : ''}</div>`);
-    b.onclick = () => { if (un) startRun(selChar, i, mode === 'inf' ? { endless: true } : {}); };
+    b.onclick = () => { if (un) startRun(selChar, i, mode === 'inf' ? { endless: true } : mode === 'xmas' ? { xmas: true } : {}); };
     b.onmouseenter = () => { if (un) menu.stage = st.id; };
     g.appendChild(b);
   });
 }
 
+/* Pase de la Temporada Navideña: barra de regalos y premios que se reclaman al llegar a cada marca */
+function seasonPanel() {
+  const S = seasonState(), max = SEASON_TRACK[SEASON_TRACK.length - 1].n, el = document.createElement('div'); el.className = 'panel season';
+  const days = Math.max(0, Math.ceil((SEASON.end - new Date()) / 864e5));
+  el.innerHTML = `<div class="sechd"><b class="px">🎄 PASE DE TEMPORADA</b><span class="muted">Termina en ${days} ${days === 1 ? 'día' : 'días'}</span></div>
+    <div class="sbar"><i style="width:${Math.min(100, S.gifts / max * 100)}%"></i><span>🎁 ${fmtNum(S.gifts)} / ${fmtNum(max)}</span></div><div class="srew"></div>`;
+  const box = el.querySelector('.srew');
+  SEASON_TRACK.forEach((r, i) => {
+    const got = S.claimed[i], ok = S.gifts >= r.n, it = document.createElement('div'); it.className = 'sr' + (got ? ' got' : ok ? ' ok' : '');
+    it.innerHTML = `<b>🎁 ${r.n}</b><span>${r.txt}</span>${got ? '<em>✓ RECOGIDO</em>' : `<button class="btn small ${ok ? 'gold' : ''}" ${ok ? '' : 'disabled'}>${ok ? 'RECOGER' : 'BLOQUEADO'}</button>`}`;
+    if (r.char) { const pc = portraitCanvas(r.char); it.prepend(pc); }
+    const bt = it.querySelector('button'); if (bt) bt.onclick = e => { e.stopPropagation(); const t = claimSeason(i); if (t) { persist(); sfx('win'); renderStages(); } };
+    box.appendChild(it);
+  });
+  return el;
+}
 /* Reto diario: misma saga, mismo guerrero y una regla especial para todos; ranking propio */
 function renderDaily() {
   const D = dailyChallenge(), st = STAGES[D.si], c = CHAR[D.cid], done = dailyDone();
@@ -1108,6 +1163,7 @@ function endRun(win, quit) {
   const nextStage = win ? lockedBefore.find(s => stageUnlocked(STAGES.indexOf(s))) || null : null;
   const res = recordRun(win, earned);
   persist();
+  if (G.xmas && G.giftsRun > 0 && seasonState()) { save.season.gifts += G.giftsRun; persist(); }
   if (G.daily && G.daily.day === dayKey()) {
     const sc = runScore(), d = dailyDone();
     if (!d) { save.tickets.n++; tk.push('Cápsula Normal (reto diario)'); }
@@ -1121,6 +1177,7 @@ function endRun(win, quit) {
   $('#overPanel').innerHTML = `<h2 class="px" style="font-size:22px;color:${win ? 'var(--gold)' : 'var(--red)'}">${G.endless ? 'FIN DE LA SUPERVIVENCIA' : win ? '¡VICTORIA!' : quit ? 'RETIRADA' : 'HAS CAÍDO'}</h2>
    <canvas id="overPed" class="pedestal" width="72" height="84" style="align-self:center;width:108px;height:126px"></canvas>
    <p style="text-align:center" class="muted">${P.name} · ${G.daily ? '⚡ Reto diario · ' : ''}${G.endless ? '∞ Supervivencia · ' + st.place : st.name}</p>
+   ${G.xmas ? `<div class="unlock">🎁 Regalos en esta partida: <b class="gold">${fmtNum(G.giftsRun)}</b> · en total: <b class="gold">${fmtNum(save.season ? save.season.gifts : 0)}</b></div>` : ''}
    ${!win && !quit && P.lastHit ? `<p style="text-align:center;margin:0">Te derrotó <b class="gold">${P.lastHit}</b> en el minuto ${fmtTime(G.t)}</p>` : ''}
    <div class="stats">${G.endless ? `<span>Puntuación</span><b class="gold">${fmtNum(runScore())}</b>` : ''}<span>Tiempo</span><b>${fmtTime(G.t)}</b><span>Nivel</span><b>${G.lvl}</b><span>Bajas</span><b>${fmtNum(G.kills)}</b><span>Jefes derrotados</span><b>${G.killedBosses.length}</b><span>Zenis</span><b class="gold">+${fmtNum(earned)}${bonus ? ` (bonus ${fmtNum(bonus)})` : ''}</b></div>
    <table class="dmgtable">${P.weapons.slice().sort((a, b) => b.dealt - a.dealt).map(w => `<tr><td>${wname(w)} ${w.evo ? '★' : 'Nv ' + w.lvl} <span class="muted">${Math.round(w.dealt / tot * 100)}%</span></td><td>${fmtNum(w.dealt)}</td></tr>`).join('')}</table>

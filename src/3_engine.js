@@ -374,6 +374,7 @@ function sfx(n) {
     case 'boss': [196, 185, 175, 165].forEach((f, i) => { tone(f, .3, 'sawtooth', .09, 0, i * .22); tone(f / 2, .3, 'square', .05, 0, i * .22); }); thump(70, .9, .3); noise(1, .08, 0, 0, 900, 120); break;
     case 'trans': noise(1.2, .14, 0, 0, 300, 6000); thump(80, .8, .3); [262, 330, 392, 523, 659, 784].forEach((f, i) => { tone(f, .3, 'square', .06, 0, i * .09); tone(f * 1.005, .3, 'sawtooth', .03, 0, i * .09); }); break;
     case 'charge': noise(1, .06, 500); [110, 147, 196, 262, 330, 440].forEach((f, i) => tone(f, .2, 'sawtooth', .05, 60, i * .16)); setTimeout(() => sfx('trans'), 1000); break;
+    case 'bell': tone(1568, .25, 'triangle', .05, 0); tone(2093, .3, 'sine', .035, 0, .04); break;
     case 'fuse': [880, 990, 1100, 1240].forEach((f, i) => tone(f, .07, 'square', .05, 0, i * .17)); break;
     case 'dash': noise(.18, .1, 0, 0, 1200, 7000); tone(520, .1, 'triangle', .04, 500); break;
     case 'ready': tone(1320, .05, 'triangle', .04, 0); tone(1760, .07, 'triangle', .04, 0, .05); break;
@@ -399,12 +400,14 @@ const TRACKS = {
   daima: { spb: .15, wave: 'triangle', bass: [40, 40, 41, 40, 43, 43, 41, 40, 40, 40, 41, 40, 45, 45, 43, 41], lead: [64, 0, 65, 0, 68, 0, 71, 0, 72, 0, 71, 0, 68, 65, 64, 0, 64, 0, 65, 0, 68, 0, 71, 74, 76, 0, 74, 72, 71, 0, 0, 0] },
   super: { spb: .125, bass: [45, 45, 57, 45, 50, 50, 62, 50, 52, 52, 64, 52, 45, 45, 57, 49], lead: [69, 0, 73, 76, 81, 0, 80, 78, 76, 0, 73, 0, 74, 0, 76, 0, 78, 0, 81, 0, 85, 0, 83, 81, 80, 0, 78, 76, 81, 0, 0, 0] },
   gt: { spb: .12, bass: [40, 40, 52, 40, 40, 40, 52, 43, 45, 45, 57, 45, 47, 47, 59, 47], lead: [76, 0, 76, 79, 0, 81, 79, 76, 74, 0, 74, 76, 0, 79, 0, 0, 76, 0, 76, 79, 0, 83, 81, 79, 81, 0, 79, 76, 74, 0, 0, 0] },
+  // Temporada Navideña: «Jingle Bells» (dominio público) con bajo saltarín
+  xmas: { spb: .13, wave: 'triangle', bass: [48, 55, 48, 55, 48, 55, 48, 55, 53, 60, 48, 55, 50, 57, 43, 55], lead: [76, 0, 76, 0, 76, 0, 0, 0, 76, 0, 76, 0, 76, 0, 0, 0, 76, 0, 79, 0, 72, 0, 74, 0, 76, 0, 0, 0, 0, 0, 0, 0] },
   boss: { spb: .115, bass: [40, 52, 40, 52, 41, 53, 41, 53, 43, 55, 43, 55, 44, 56, 44, 56], lead: [76, 0, 75, 76, 0, 79, 0, 76, 74, 0, 72, 74, 0, 76, 0, 0, 76, 0, 75, 76, 0, 79, 0, 83, 81, 0, 79, 77, 76, 0, 0, 0] },
 };
 const mtof = m => 440 * Math.pow(2, (m - 69) / 12);
 function musicTick() {
   if (!AU.ctx || !MUS.on) return;
-  const a = AU.ctx, tr = G && G.boss && !G.boss.dead ? TRACKS.boss : TRACKS[G ? G.stage.id : 'saiyan'] || TRACKS.saiyan;
+  const a = AU.ctx, tr = G && G.boss && !G.boss.dead ? TRACKS.boss : G && G.xmas ? TRACKS.xmas : TRACKS[G ? G.stage.id : 'saiyan'] || TRACKS.saiyan;
   if (MUS.tr !== tr) { MUS.tr = tr; MUS.step = 0; MUS.next = Math.max(MUS.next, a.currentTime + .05); }
   while (MUS.next < a.currentTime + .25) {
     const s = MUS.step, t = MUS.next - a.currentTime;
@@ -459,7 +462,7 @@ try { if (!localStorage.getItem(saveKey)) writeLocal(); } catch (e) { }
 function isUnlocked(c) {
   if (save.owned[c.id]) return true;
   const u = c.unlock; if (!u) return true;
-  if (u.gacha) return false;
+  if (u.gacha || u.season) return false;
   if (u.boss) return !!save.bosses[u.boss];
   if (u.clear) return !!save.cleared[u.clear];
   if (u.time) return save.maxTime >= u.time;

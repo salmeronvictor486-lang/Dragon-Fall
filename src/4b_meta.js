@@ -17,6 +17,37 @@ function dailyChallenge(day = dayKey()) {
   return { day, si, cid: pool[Math.floor(r() * pool.length)].id, mod: DAILY_MODS[Math.floor(r() * DAILY_MODS.length)] };
 }
 const dailyDone = () => save.dailyCh && save.dailyCh.day === dayKey() ? save.dailyCh : null;
+/* =================== TEMPORADA NAVIDEÑA (del 1 de diciembre al 6 de enero) ===================
+   Las sagas se juegan con nieve y gorros de Papá Noel, los enemigos sueltan regalos y con ellos se avanza en el pase */
+function seasonNow(d = new Date()) {
+  const m = d.getMonth(), day = d.getDate();
+  if (m === 11) return { id: 'xmas' + d.getFullYear(), end: new Date(d.getFullYear() + 1, 0, 7) };
+  if (m === 0 && day <= 6) return { id: 'xmas' + (d.getFullYear() - 1), end: new Date(d.getFullYear(), 0, 7) };
+  return null;
+}
+const SEASON = seasonNow();
+const SEASON_TRACK = [
+  { n: 30, z: 1000, txt: '1.000 zenis' },
+  { n: 80, t: 'g', k: 1, txt: 'Cápsula Dorada' },
+  { n: 150, title: 'navidad', txt: 'Título «Espíritu navideño»' },
+  { n: 250, char: 'goku_xmas', txt: 'Goku Navideño (exclusivo)' },
+  { n: 400, t: 'gods', k: 1, txt: 'Caja Divina' },
+  { n: 600, z: 5000, txt: '5.000 zenis' },
+];
+function seasonState() {
+  if (!SEASON) return null;
+  if (!save.season || save.season.id !== SEASON.id) save.season = { id: SEASON.id, gifts: 0, claimed: {} };
+  return save.season;
+}
+function claimSeason(i) {
+  const S = seasonState(), r = SEASON_TRACK[i]; if (!S || !r || S.claimed[i] || S.gifts < r.n) return null;
+  S.claimed[i] = 1;
+  if (r.z) save.zeni += r.z;
+  if (r.t) save.tickets[r.t] = (save.tickets[r.t] || 0) + r.k;
+  if (r.title) save.titles[r.title] = 1;
+  if (r.char) { save.owned[r.char] = Math.max(1, save.owned[r.char] || 0); markSeen(r.char); }
+  return r.txt;
+}
 function endlessUnlocked() { return !!save.cleared.saiyan; }
 function runScore() { return Math.round(G.kills + G.t * 5 + G.killedBosses.length * 300 + G.lvl * 10); }
 
@@ -187,6 +218,7 @@ function accReward(l) {
 }
 const LVL_TITLES = { 5: 'guerrero_z', 15: 'elite', 25: 'ssgod', 40: 'angel' };
 const TITLES = {
+  navidad: 'Espíritu navideño',
   novato: 'Aprendiz de Kame', guerrero_z: 'Guerrero Z', elite: 'Élite Saiyan', ssgod: 'Super Saiyan Dios', angel: 'Ángel del Universo 7',
   exterminador: 'Exterminador', calamidad: 'Calamidad galáctica', discipulo: 'Discípulo constante', heroe: 'Héroe del multiverso',
   leyenda: 'Leyenda de Pesadilla', cazadioses: 'Cazador de dioses', capsulas: 'Maestro de las cápsulas', fusionado: 'Fusión perfecta',
@@ -205,7 +237,7 @@ const ACHIEVEMENTS = [
   { id: 'b2', name: 'Cazador de dioses', desc: 'Derrota a 100 jefes', v: () => save.stats.bosses, g: 100, rw: { z: 3000, title: 'cazadioses' } },
   { id: 'c1', name: 'Coleccionista', desc: 'Consigue 10 guerreros', v: () => CHARS.filter(isUnlocked).length, g: 10, rw: { z: 600 } },
   { id: 'c2', name: '¡Hazte con todos!', desc: 'Consigue 25 guerreros', v: () => CHARS.filter(isUnlocked).length, g: 25, rw: { z: 2000, t: 'g' } },
-  { id: 'c3', name: 'Álbum completo', desc: 'Consigue todos los guerreros', v: () => CHARS.filter(isUnlocked).length, g: CHARS.length, rw: { z: 10000, title: 'capsulas' } },
+  { id: 'c3', name: 'Álbum completo', desc: 'Consigue todos los guerreros', v: () => CHARS.filter(c => !(c.unlock && c.unlock.season) && isUnlocked(c)).length, g: CHARS.filter(c => !(c.unlock && c.unlock.season)).length, rw: { z: 10000, title: 'capsulas' } },
   { id: 'st', name: 'Poder al máximo', desc: 'Sube un guerrero a 5★', v: () => Math.max(0, ...CHARS.map(c => starsOf(c.id))), g: MAX_STARS, rw: { z: 1500 } },
   { id: 'sp', name: 'Técnica secreta', desc: 'Usa 100 técnicas especiales', v: () => save.stats.specials, g: 100, rw: { z: 1000 } },
   { id: 'fu', name: 'Danza de la fusión', desc: 'Fusiónate 10 veces', v: () => save.stats.fusions, g: 10, rw: { z: 1500, title: 'fusionado' } },

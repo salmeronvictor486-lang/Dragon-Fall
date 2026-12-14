@@ -66,6 +66,12 @@ Hordas sorpresa, cápsulas que defender, un **Torneo de Artes Marciales** en mit
 </tr>
 </table>
 
+## 🎄 Temporadas: Navidad (del 1 de diciembre al 6 de enero)
+Durante la temporada aparece el botón **Temporada Navideña** en el menú y la pestaña **🎄 Navidad** al elegir saga:
+- Cualquier saga se juega **nevada**, con **gorros de Papá Noel** para todo el mundo y música de **Jingle Bells**.
+- Los enemigos sueltan **regalos** 🎁 (las élites más, y cada jefe 24).
+- Con los regalos avanzas en el **pase de temporada**: 1.000 zenis, Cápsula Dorada, título «Espíritu navideño», **Goku Navideño (exclusivo)**, Caja Divina y 5.000 zenis.
+
 ## 👾 Enemigos que te obligan a pensar
 No todos se limitan a perseguirte. Cada saga mezcla enemigos con su propia forma de atacar:
 

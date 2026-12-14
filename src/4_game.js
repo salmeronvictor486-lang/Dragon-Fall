@@ -13,7 +13,7 @@ function newRun(cid, si, opt = {}) {
     enemies: [], projs: [], eprojs: [], gems: [], picks: [], fx: [], nums: [],
     bossIdx: 0, boss: null, balls: [], spawnT: .5, eliteT: 55, waveT: 95, pendingLv: 0,
     rerolls: save.shop.reroll || 0, intro: null,
-    diff: DIFFS[0], endless: !!opt.endless, daily: opt.daily ? dailyChallenge() : null, bossCycle: 0, nextBossT: 0, hs: 0,
+    diff: DIFFS[0], endless: !!opt.endless, xmas: !!(opt.xmas && SEASON), giftsRun: 0, daily: opt.daily ? dailyChallenge() : null, bossCycle: 0, nextBossT: 0, hs: 0,
     ev: null, evT: 95, moonDone: 0, fuse: 0, fuseNeed: 150, fusionPair: null, buddy: null,
     stat: { specials: 0, events: 0, fusions: 0, evos: 0, trans: 0, shenron: 0, buddySp: 0, crates: 0, chests: 0, shrines: 0, healed: 0 },
     objs: [], objT: 0, curse: 0,
@@ -318,6 +318,7 @@ function killEnemy(e, w) {
   dropGem(e.x, e.y, e.xp * (candy ? 2 : 1));
   const zc = (e.elite ? .9 : .035) * luck;
   if (Math.random() < zc) dropPick('zeni', e.x + rand(-6, 6), e.y + rand(-6, 6), Math.ceil(rand(1, 4) * (G.si + 1) * (e.elite ? 5 : 1)));
+  if (G.xmas && !e.boss && Math.random() < (e.elite ? .6 : .045) * luck) dropPick('gift', e.x + rand(-5, 5), e.y + rand(-5, 5), e.elite ? 3 : 1);   // regalos de temporada
   if (Math.random() < .004 * luck) dropPick('senzu', e.x, e.y);
   else if (Math.random() < (e.elite ? .35 : .012) * luck) dropPick('food', e.x + 4, e.y);
   if (Math.random() < .0012 * luck) dropPick('radar', e.x, e.y);
@@ -329,6 +330,7 @@ function killEnemy(e, w) {
     G.boss = null; G.killedBosses.push(e.id);
     G.shake = 1; G.flash = .6; sfx('boom');
     dropPick('capsule', e.x, e.y);
+    if (G.xmas) for (let i = 0; i < 8; i++) dropPick('gift', e.x + rand(-30, 30), e.y + rand(-24, 24), 3);
     dropBall(e.x + 14, e.y + 4);
     for (let i = 0; i < 10; i++) dropPick('zeni', e.x + rand(-26, 26), e.y + rand(-20, 20), Math.ceil(rand(4, 9) * (G.si + 1)));
     banner(`¡${e.name.toUpperCase()} DERROTADO!`, e.final ? '¡Has completado la saga!' : G.endless ? 'Recoge la cápsula y sigue aguantando' : 'Recoge la cápsula');
@@ -708,6 +710,7 @@ function updatePickups(dt) {
 }
 function collect(p) {
   if (p.k === 'zeni') { G.zeni += p.v * P.greed * (1 + .25 * G.curse); sfx('pick'); }
+  else if (p.k === 'gift') { G.giftsRun += p.v; sfx('bell'); }
   else if ((p.k === 'food' || p.k === 'senzu') && G.daily && G.daily.mod.noheal) { floatText('SIN CURACIÓN', '#8a90b8'); }
   else if (p.k === 'food') { const h = Math.min(P.maxHp * .15, P.maxHp - P.hp); P.hp += h; G.stat.healed += h; sfx('heal'); floatText('+' + Math.round(h) + ' VIDA', '#59d66b'); }
   else if (p.k === 'senzu') { P.hp = Math.min(P.maxHp, P.hp + P.maxHp * .35); sfx('heal'); floatText('+VIDA', '#59d66b'); }
