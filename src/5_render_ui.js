@@ -820,7 +820,7 @@ function renderTitle() {
   });
   $('#subDex').textContent = `${n}/${CHARS.length} guerreros conseguidos`;
   if (typeof dayKey === 'function') { const c = claimable(); $('#misBadge').hidden = !c; $('#subMis').textContent = c ? `¡${c} premio${c > 1 ? 's' : ''} por recoger!` : `Nivel de cuenta ${save.acc.lvl} · logros`; }
-  if (typeof giftState === 'function') { const g = giftState().can; $('#giftBadge').hidden = !g; $('#subShop').textContent = g ? 'Tu regalo diario te espera' : 'Ofertas de hoy y cajas'; }
+  if (typeof giftState === 'function') { const g = giftState().can; $('#giftBadge').hidden = !g; $('#subShop').textContent = typeof freeDay === 'function' && freeDay() ? '🎄 ¡Hoy todo es gratis!' : g ? 'Tu regalo diario te espera' : 'Ofertas de hoy y cajas'; }
   $('#subAcct').textContent = ACCT && ACCT.user ? ACCT.user.name : 'Guarda tu partida';
   menu.stage = 'saiyan';
   if (ACCT) renderAccountBadge();
